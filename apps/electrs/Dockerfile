@@ -1,5 +1,5 @@
 # lifted from https://github.com/getumbrel/docker-electrs/tree/master
-ARG VERSION=v0.12.0
+ARG VERSION=0.12.0
 
 FROM rust:1.85-slim-bookworm AS builder
 
@@ -10,7 +10,7 @@ WORKDIR /build
 RUN apt-get update
 RUN apt-get install -y git build-essential libclang-dev libsnappy-dev cmake
 
-RUN git clone --branch $VERSION https://github.com/romanz/electrs .
+RUN git clone --branch v$VERSION https://github.com/romanz/electrs .
 
 # cargo under QEMU building for ARM can consumes 10s of GBs of RAM...
 # Solution: https://users.rust-lang.org/t/cargo-uses-too-much-memory-being-run-in-qemu/76531/2
