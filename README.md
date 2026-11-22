@@ -107,16 +107,18 @@ If your network or client devices do not support mDNS, you will have to manually
 To verify that all applications start cleanly and integrate properly after bumping versions (without syncing mainnet or touching `~/.bitcoin-node`), run the ephemeral `regtest` integration test suite:
 
 ```bash
-make test        # Tests all enabled apps and skips disabled ones
-make test-core   # Explicitly tests with Bitcoin Core
-make test-knots  # Explicitly tests with Bitcoin Knots
+make itest                                  # Runs all discovered suites for enabled apps
+make itest-core                             # Explicitly tests with Bitcoin Core
+make itest-knots                            # Explicitly tests with Bitcoin Knots
+make itest ITEST_ARGS="--suite mempool"     # Runs only a single app suite
+make itest ITEST_ARGS="-k stratum"          # Filters tests by name substring
 ```
 
-By default, `make test` automatically skips any app disabled in `.envrc`/`.env` (such as `APP_BITCOINKNOTS_ENABLED=no`, `APP_BITCOINCORE_ENABLED=no`, `APP_DATUMGATEWAY_ENABLED=no`, or `NODE_MDNS_ENABLED=no`).
+By default, `make itest` automatically skips any app disabled in `.envrc`/`.env` (such as `APP_BITCOINKNOTS_ENABLED=no`, `APP_BITCOINCORE_ENABLED=no`, `APP_DATUMGATEWAY_ENABLED=no`, or `NODE_MDNS_ENABLED=no`). To add integration tests for a new app, drop a `test_<app>.py` module subclassing `BaseIntegrationTestCase` into `itests/suites/` — it is discovered automatically.
 
 The test harness runs in an isolated Docker Compose project using temporary data directories and ephemeral localhost ports, leaving production mainnet configuration and data untouched. To keep containers alive for inspection when a test fails:
 
 ```bash
-make test TEST_ARGS="--keep-on-failure"
+make itest ITEST_ARGS="--keep-on-failure"
 ```
 

@@ -6,7 +6,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from tests.integration.environment import NodeTestConfiguration
+from itests.framework.environment import NodeTestConfiguration
+from itests.framework.polling import wait_until
 
 
 class StackLifecycleError(RuntimeError):
@@ -53,6 +54,36 @@ class ComposeStack:
     def start(self) -> None:
         self.verify_local_images_exist()
         self._run_compose(["up", "-d"])
+
+    def wait_until_running(self, timeout_seconds: float) -> dict[str, ContainerStatus]:
+        expected_services = list(self._configuration.expected_service_images)
+
+        def all_services_running() -> dict[str, ContainerStatus] | None:
+            statuses = self.inspect_services()
+            exited_services = [
+                f"{service_name} ({statuses[service_name].status})"
+                for service_name in expected_services
+                if service_name in statuses and statuses[service_name].state == "exited"
+            ]
+            if exited_services:
+                raise StackLifecycleError(
+                    "Service container(s) exited unexpectedly: "
+                    + ", ".join(exited_services)
+                )
+
+            for service_name in expected_services:
+                service_status = statuses.get(service_name)
+                if service_status is None or service_status.state != "running":
+                    return None
+            return statuses
+
+        return wait_until(
+            condition=all_services_running,
+            timeout_seconds=timeout_seconds,
+            interval_seconds=1.0,
+            description="all Docker Compose services to reach running state",
+            fatal_exceptions=(AssertionError, StackLifecycleError),
+        )
 
     def stop(self) -> None:
         self._run_compose(["down", "-v", "--remove-orphans"], check=False)
@@ -143,7 +174,7 @@ def _build_compose_file_list(configuration: NodeTestConfiguration) -> list[Path]
         [
             root / "apps/mempool/docker-compose.yml",
             root / "apps/electrs/docker-compose.yml",
-            root / "tests/integration/docker-compose.regtest.yml",
+            root / "itests/framework/docker-compose.regtest.yml",
         ]
     )
     return files

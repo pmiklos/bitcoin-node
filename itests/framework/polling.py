@@ -16,6 +16,7 @@ def wait_until(
     timeout_seconds: float,
     interval_seconds: float,
     description: str,
+    fatal_exceptions: tuple[type[BaseException], ...] = (AssertionError,),
 ) -> ResultType:
     deadline = time.monotonic() + timeout_seconds
     last_error: Exception | None = None
@@ -25,7 +26,7 @@ def wait_until(
             result = condition()
             if result is not None and result is not False:
                 return result
-        except AssertionError:
+        except fatal_exceptions:
             raise
         except Exception as error:
             last_error = error
