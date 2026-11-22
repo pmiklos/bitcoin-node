@@ -102,3 +102,21 @@ If your network or client devices do not support mDNS, you will have to manually
 192.168.1.100 bitcoind.local electrs.local mempool.local datumgateway.local
 ```
 
+### Integration Testing
+
+To verify that all applications start cleanly and integrate properly after bumping versions (without syncing mainnet or touching `~/.bitcoin-node`), run the ephemeral `regtest` integration test suite:
+
+```bash
+make test        # Tests all enabled apps and skips disabled ones
+make test-core   # Explicitly tests with Bitcoin Core
+make test-knots  # Explicitly tests with Bitcoin Knots
+```
+
+By default, `make test` automatically skips any app disabled in `.envrc`/`.env` (such as `APP_BITCOINKNOTS_ENABLED=no`, `APP_BITCOINCORE_ENABLED=no`, `APP_DATUMGATEWAY_ENABLED=no`, or `NODE_MDNS_ENABLED=no`).
+
+The test harness runs in an isolated Docker Compose project using temporary data directories and ephemeral localhost ports, leaving production mainnet configuration and data untouched. To keep containers alive for inspection when a test fails:
+
+```bash
+make test TEST_ARGS="--keep-on-failure"
+```
+

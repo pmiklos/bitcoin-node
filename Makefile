@@ -1,6 +1,6 @@
 SUBDIRS := node apps
 
-.PHONY: all init up down $(SUBDIRS)
+.PHONY: all init up down test test-core test-knots $(SUBDIRS)
 
 all: $(SUBDIRS)
 
@@ -24,3 +24,12 @@ up:
 
 down:
 	@docker compose -p $(PROJECT) down
+
+test:
+	python3 tests/integration/run.py $(TEST_ARGS)
+
+test-core:
+	python3 tests/integration/run.py --node bitcoincore $(TEST_ARGS)
+
+test-knots:
+	python3 tests/integration/run.py --node bitcoinknots $(TEST_ARGS)

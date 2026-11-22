@@ -16,4 +16,4 @@ services:
         aliases:
           - datumgateway.bitcoin.local
     ports:
-      - "23334:23334"
+      - "${APP_DATUMGATEWAY_EXPOSE_IP:-0.0.0.0}:${APP_DATUMGATEWAY_EXPOSE_STRATUM_PORT:-23334}:23334"

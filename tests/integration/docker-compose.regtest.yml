@@ -1,0 +1,22 @@
+version: "3.7"
+
+services:
+
+  electrs:
+    environment:
+      ELECTRS_NETWORK: "regtest"
+      ELECTRS_COOKIE_FILE: "/data/.bitcoin/regtest/.cookie"
+
+  mempool:
+    environment:
+      MAINNET_ENABLED: "false"
+      REGTEST_ENABLED: "true"
+      ROOT_NETWORK: "regtest"
+
+  mempool-backend:
+    environment:
+      MEMPOOL_NETWORK: "regtest"
+      MEMPOOL_AUTOMATIC_POOLS_UPDATE: "false"
+      FIAT_PRICE_ENABLED: "false"
+      MAXMIND_ENABLED: "false"
+      MEMPOOL_POLL_RATE_MS: "500"
