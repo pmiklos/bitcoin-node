@@ -1,5 +1,5 @@
 # lifted from https://github.com/getumbrel/docker-electrs/tree/master
-ARG VERSION=0.12.0
+ARG VERSION=0.12.1
 
 FROM rust:1.85-slim-bookworm AS builder
 
