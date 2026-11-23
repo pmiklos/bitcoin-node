@@ -39,7 +39,7 @@ services:
     restart: unless-stopped
     volumes:
       - "${NODE_DATA_DIR}/observability/data/victoriametrics:/victoria-metrics-data"
-      - "${NODE_OBSERVABILITY_CONFIG_DIR:-./config}/victoriametrics/scrape.yml:/etc/victoriametrics/scrape.yml:ro"
+      - "${NODE_DATA_DIR}/observability/data/config/victoriametrics/scrape.yml:/etc/victoriametrics/scrape.yml:ro"
     command:
       - "-storageDataPath=/victoria-metrics-data"
       - "-retentionPeriod=${NODE_OBSERVABILITY_METRICS_RETENTION:-30d}"
@@ -91,7 +91,7 @@ services:
       VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
     volumes:
       - "socket_proxy_run:/run/proxy"
-      - "${NODE_OBSERVABILITY_CONFIG_DIR:-./config}/vector/vector.yaml:/etc/vector/vector.yaml:ro"
+      - "${NODE_DATA_DIR}/observability/data/config/vector/vector.yaml:/etc/vector/vector.yaml:ro"
       - "${NODE_DATA_DIR}/observability/data/vector:/var/lib/vector"
     networks:
       observability:
@@ -122,7 +122,7 @@ services:
       GF_SERVER_ROOT_URL: "http://grafana.local"
     volumes:
       - "${NODE_DATA_DIR}/observability/data/grafana:/var/lib/grafana"
-      - "${NODE_OBSERVABILITY_CONFIG_DIR:-./config}/grafana/provisioning:/etc/grafana/provisioning:ro"
+      - "${NODE_DATA_DIR}/observability/data/config/grafana/provisioning:/etc/grafana/provisioning:ro"
     networks:
       observability:
         aliases:
@@ -160,7 +160,7 @@ services:
     image: "${NODE_OBSERVABILITY_JSON_EXPORTER_IMAGE}"
     restart: unless-stopped
     volumes:
-      - "${NODE_OBSERVABILITY_CONFIG_DIR:-./config}/json-exporter/config.yml:/config.yml:ro"
+      - "${NODE_DATA_DIR}/observability/data/config/json-exporter/config.yml:/config.yml:ro"
     command:
       - "--config.file=/config.yml"
     networks:

@@ -9,6 +9,8 @@ from pathlib import Path
 # DATUM Gateway's Bech32 decoder only recognizes 'bc' and 'tb' prefixes (not 'bcrt'),
 # so we use the standard BIP-173 'tb1' test vector which decodes to a valid P2WPKH script.
 DATUM_REGTEST_PAYOUT_ADDRESS = "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx"
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+OBSERVABILITY_CONFIG_SOURCE = REPOSITORY_ROOT / "node/observability/data/config"
 
 DATA_SUBDIRECTORIES = (
     Path("bitcoind/data/bitcoin"),
@@ -46,6 +48,7 @@ class TemporaryTestWorkspace:
 
         self._write_bitcoin_configuration(created_path)
         self._write_datum_gateway_configuration(created_path)
+        self._copy_observability_configuration(created_path)
         return created_path
 
     def remove(self) -> None:
@@ -96,6 +99,17 @@ class TemporaryTestWorkspace:
         config_path = root_directory / "datumgateway/data/config/config.json"
         config_path.write_text(json.dumps(datum_config, indent=4) + "\n", encoding="utf-8")
         os.chmod(config_path, 0o644)
+
+    def _copy_observability_configuration(self, root_directory: Path) -> None:
+        destination = root_directory / "observability/data/config"
+        shutil.copytree(OBSERVABILITY_CONFIG_SOURCE, destination)
+        _make_config_tree_readable(destination)
+
+
+def _make_config_tree_readable(directory: Path) -> None:
+    os.chmod(directory, 0o755)
+    for path in directory.rglob("*"):
+        os.chmod(path, 0o755 if path.is_dir() else 0o644)
 
 
 def _make_tree_accessible(root_directory: Path, leaf_directory: Path) -> None:

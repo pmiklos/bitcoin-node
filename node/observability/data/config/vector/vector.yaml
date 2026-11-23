@@ -30,7 +30,9 @@ transforms:
       raw_msg = string(.message) ?? ""
       .message = strip_ansi_escape_codes(raw_msg)
 
-      if match(.message, r'(?i)(\[error\]|\b(FATAL|CRIT|ERR|ERROR):|\bERROR\b|\bEMERG\b|\bALERT\b)') {
+      if .compose_service == "grafana" && contains(.message, "quotas.grafana.app") && contains(.message, "status=501") {
+        .level = "info"
+      } else if match(.message, r'(?i)(\[error\]|\b(FATAL|CRIT|ERR|ERROR):|\bERROR\b|\bEMERG\b|\bALERT\b)') {
         .level = "error"
       } else if match(.message, r'(?i)(\[warning\]|\bWARN(ING)?:|\bWARN\b)') {
         .level = "warn"

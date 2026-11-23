@@ -11,8 +11,8 @@ fi
 
 echo "Creating app and node data folders..."
 mkdir -p "$NODE_DATA_DIR"
-rsync -avm --include='/*/' --include='/*/data/' --include='/*/data/**' --exclude='*' "$APPS_DIR"/ "$NODE_DATA_DIR"/
-rsync -avm --include='/*/' --include='/*/data/' --include='/*/data/**' --exclude='*' "$NODE_DIR"/ "$NODE_DATA_DIR"/
+rsync -avm --ignore-existing --include='/*/' --include='/*/data/' --include='/*/data/**' --exclude='*' "$APPS_DIR"/ "$NODE_DATA_DIR"/
+rsync -avm --ignore-existing --include='/*/' --include='/*/data/' --include='/*/data/**' --exclude='*' "$NODE_DIR"/ "$NODE_DATA_DIR"/
 
 echo "Initializing git submodules (this can take a minute or two)..."
 git submodule init

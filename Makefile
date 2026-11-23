@@ -11,7 +11,7 @@ init:
 	./init.sh
 
 up:
-	@NODE_OBSERVABILITY_CONFIG_DIR="$(CURDIR)/node/observability/config" docker compose -p $(PROJECT) \
+	@docker compose -p $(PROJECT) \
 		-f node/docker-compose.yml \
 		-f node/haproxy/docker-compose.yml \
 		$(if $(filter yes,$(NODE_MDNS_ENABLED)),-f node/mdns/docker-compose.yml) \
