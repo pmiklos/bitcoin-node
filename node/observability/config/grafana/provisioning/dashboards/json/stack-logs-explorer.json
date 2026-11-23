@@ -1,0 +1,165 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "normal" } } }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "editorMode": "code",
+          "expr": "compose_service:$service level:$level $search | stats by (_time:1m, level) count() logs",
+          "queryType": "statsRange",
+          "refId": "A"
+        }
+      ],
+      "title": "Log Volume by Level",
+      "type": "barchart"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 6 },
+      "id": 2,
+      "options": {
+        "dedupStrategy": "none",
+        "enableInfiniteScrolling": true,
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "editorMode": "code",
+          "expr": "compose_service:$service level:(error OR warn) $search",
+          "maxLines": 200,
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Errors & Warnings Feed",
+      "type": "logs"
+    },
+    {
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 13 },
+      "id": 3,
+      "options": {
+        "dedupStrategy": "none",
+        "enableInfiniteScrolling": true,
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
+          "editorMode": "code",
+          "expr": "compose_service:$service level:$level $search",
+          "maxLines": 500,
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Container Logs Stream",
+      "type": "logs"
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "tags": ["logs", "victorialogs", "bitcoin"],
+  "templating": {
+    "list": [
+      {
+        "allValue": "*",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "includeAll": true,
+        "label": "Service",
+        "multi": false,
+        "name": "service",
+        "options": [
+          { "selected": true, "text": "All", "value": "$__all" },
+          { "selected": false, "text": "bitcoind", "value": "bitcoind" },
+          { "selected": false, "text": "electrs", "value": "electrs" },
+          { "selected": false, "text": "mempool", "value": "mempool" },
+          { "selected": false, "text": "mempool-backend", "value": "mempool-backend" },
+          { "selected": false, "text": "mempool-db", "value": "mempool-db" },
+          { "selected": false, "text": "datumgateway", "value": "datumgateway" },
+          { "selected": false, "text": "haproxy", "value": "haproxy" },
+          { "selected": false, "text": "mdns", "value": "mdns" },
+          { "selected": false, "text": "victoriametrics", "value": "victoriametrics" },
+          { "selected": false, "text": "victorialogs", "value": "victorialogs" },
+          { "selected": false, "text": "grafana", "value": "grafana" },
+          { "selected": false, "text": "bitcoin-exporter", "value": "bitcoin-exporter" },
+          { "selected": false, "text": "json-exporter", "value": "json-exporter" },
+          { "selected": false, "text": "node-exporter", "value": "node-exporter" },
+          { "selected": false, "text": "docker-exporter", "value": "docker-exporter" }
+        ],
+        "query": "bitcoind,electrs,mempool,mempool-backend,mempool-db,datumgateway,haproxy,mdns,victoriametrics,victorialogs,grafana,bitcoin-exporter,json-exporter,node-exporter,docker-exporter",
+        "type": "custom"
+      },
+      {
+        "allValue": "*",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "includeAll": true,
+        "label": "Level",
+        "multi": false,
+        "name": "level",
+        "options": [
+          { "selected": true, "text": "All", "value": "$__all" },
+          { "selected": false, "text": "error", "value": "error" },
+          { "selected": false, "text": "warn", "value": "warn" },
+          { "selected": false, "text": "info", "value": "info" },
+          { "selected": false, "text": "debug", "value": "debug" }
+        ],
+        "query": "error,warn,info,debug",
+        "type": "custom"
+      },
+      {
+        "current": { "selected": false, "text": "", "value": "" },
+        "label": "Search",
+        "name": "search",
+        "query": "",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "title": "Stack Logs Explorer",
+  "uid": "stack-logs-explorer",
+  "version": 1
+}

@@ -19,3 +19,7 @@ networks:
     ipam:
       config:
         - subnet: "${NODE_ELECTRS_NETWORK}"
+  observability:
+    ipam:
+      config:
+        - subnet: "${NODE_OBSERVABILITY_NETWORK}"

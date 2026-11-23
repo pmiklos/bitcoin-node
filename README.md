@@ -18,6 +18,7 @@ The following endpoints will be exposed on all network interfaces unless you cha
 * http://electrs.local:50001 - Electrum JSON RPC API
 * http://mempool.local - mempool blockchain explorer
 * http://datumgateway.local - DATUM Gateway admin UI
+* http://grafana.local - Grafana observability dashboards and log explorer (when `NODE_OBSERVABILITY_ENABLED=yes`)
 
 See also mDNS configuration further below.
 
@@ -71,6 +72,9 @@ Typically, you might want to change the below, but you can also just go with def
 * `APP_BITCOIND_USER_RPCAUTH` - this is your username and password for use by your wallets when connecting to your self-hosted node. Use `rpcauth.py` to generate a password. Important to quote the value with single quotes otherwise the `$` sign in the generated password will be interpreted incorrectly.
 * `APP_BITCOIND_MEMPOOL_RPCAUTH` - similar to the above, but used by the mempool app to fetch blockchain data
 * `APP_MEMPOOL_BITCOIND_PASSWORD` - set to the password generated above
+* `APP_BITCOIND_OBSERVABILITY_RPCAUTH` - read-only whitelisted RPC credentials used by the Bitcoin Prometheus exporter
+* `NODE_OBSERVABILITY_BITCOIND_PASSWORD` - set to the password generated above
+* `NODE_OBSERVABILITY_GRAFANA_ADMIN_PASSWORD` - Grafana login password for `http://grafana.local` (or set `NODE_OBSERVABILITY_ENABLED=no` to disable observability)
 
 To start the node execute the command below.
 This will create isolated networks each application, start the application containers
@@ -99,7 +103,7 @@ NOTE: leaving `NODE_MDNS_ADVERTISE_IP` at 0.0.0.0 (default), the mDNS service wi
 If your network or client devices do not support mDNS, you will have to manually add something like below to `/etc/hosts` on the machines you want to connect to your bitcoin node:
 
 ```text
-192.168.1.100 bitcoind.local electrs.local mempool.local datumgateway.local
+192.168.1.100 bitcoind.local electrs.local mempool.local datumgateway.local grafana.local
 ```
 
 ### Integration Testing

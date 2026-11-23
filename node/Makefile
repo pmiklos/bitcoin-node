@@ -1,4 +1,4 @@
-SUBDIRS := haproxy mdns
+SUBDIRS := haproxy mdns observability
 
 .PHONY: all $(SUBDIRS)
 

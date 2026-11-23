@@ -23,3 +23,13 @@ services:
       - "-rpcallowip=${NODE_BITCOIN_NETWORK}"
       - "-rpcauth=${APP_BITCOIND_USER_RPCAUTH}"
       - "-rpcauth=${APP_BITCOIND_MEMPOOL_RPCAUTH}"
+      - "-rpcauth=${APP_BITCOIND_OBSERVABILITY_RPCAUTH}"
+      - "-rpcwhitelist=observability:uptime,getmemoryinfo,getblockchaininfo,getnetworkinfo,getchaintips,getmempoolinfo,getnettotals,getrpcinfo,getchaintxstats,getblockstats,listbanned,estimatesmartfee,getnetworkhashps"
+      - "-rpcwhitelistdefault=0"
+      - "-loglevelalways=1"
+      - "-logthreadnames=1"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"

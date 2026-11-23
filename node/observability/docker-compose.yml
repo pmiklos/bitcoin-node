@@ -1,0 +1,227 @@
+version: "3.7"
+
+services:
+
+  socket-proxy:
+    image: "${NODE_OBSERVABILITY_SOCKET_PROXY_IMAGE}"
+    restart: unless-stopped
+    network_mode: "none"
+    read_only: true
+    user: "0:0"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "socket_proxy_run:/run/proxy"
+    command:
+      - "-proxysocketendpoint=/run/proxy/docker.sock"
+      - "-proxysocketendpointfilemode=0666"
+      - "-allowhealthcheck"
+      - "-allowHEAD=(/v[\\d.]+)?/_ping"
+      - "-allowGET=(/v[\\d.]+)?/(_ping|version|events|containers/json|containers/[^/]+/(json|logs|stats))"
+    healthcheck:
+      test: ["CMD", "/healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 2s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
+
+  victoriametrics:
+    image: "${NODE_OBSERVABILITY_VICTORIAMETRICS_IMAGE}"
+    user: "1000:1000"
+    restart: unless-stopped
+    volumes:
+      - "${NODE_DATA_DIR}/observability/data/victoriametrics:/victoria-metrics-data"
+      - "${NODE_OBSERVABILITY_CONFIG_DIR:-./config}/victoriametrics/scrape.yml:/etc/victoriametrics/scrape.yml:ro"
+    command:
+      - "-storageDataPath=/victoria-metrics-data"
+      - "-retentionPeriod=${NODE_OBSERVABILITY_METRICS_RETENTION:-30d}"
+      - "-promscrape.config=/etc/victoriametrics/scrape.yml"
+      - "-httpListenAddr=:8428"
+      - "-memory.allowedBytes=256MiB"
+    networks:
+      observability:
+        aliases:
+          - victoriametrics.observability.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
+
+  victorialogs:
+    image: "${NODE_OBSERVABILITY_VICTORIALOGS_IMAGE}"
+    user: "1000:1000"
+    restart: unless-stopped
+    volumes:
+      - "${NODE_DATA_DIR}/observability/data/victorialogs:/victoria-logs-data"
+    command:
+      - "-storageDataPath=/victoria-logs-data"
+      - "-retentionPeriod=${NODE_OBSERVABILITY_LOGS_RETENTION:-30d}"
+      - "-httpListenAddr=:9428"
+      - "-memory.allowedBytes=256MiB"
+    networks:
+      observability:
+        aliases:
+          - victorialogs.observability.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
+
+  vector:
+    image: "${NODE_OBSERVABILITY_VECTOR_IMAGE}"
+    user: "1000:1000"
+    restart: unless-stopped
+    depends_on:
+      socket-proxy:
+        condition: service_healthy
+      victorialogs:
+        condition: service_started
+    environment:
+      PROJECT: "${PROJECT}"
+      VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
+    volumes:
+      - "socket_proxy_run:/run/proxy"
+      - "${NODE_OBSERVABILITY_CONFIG_DIR:-./config}/vector/vector.yaml:/etc/vector/vector.yaml:ro"
+      - "${NODE_DATA_DIR}/observability/data/vector:/var/lib/vector"
+    networks:
+      observability:
+        aliases:
+          - vector.observability.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
+
+  grafana:
+    image: "${NODE_OBSERVABILITY_GRAFANA_IMAGE}"
+    user: "1000:1000"
+    restart: unless-stopped
+    depends_on:
+      - victoriametrics
+      - victorialogs
+    environment:
+      GF_SECURITY_ADMIN_USER: "${NODE_OBSERVABILITY_GRAFANA_ADMIN_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${NODE_OBSERVABILITY_GRAFANA_ADMIN_PASSWORD:-changeit}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_LOG_MODE: "console"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_SERVER_ROOT_URL: "http://grafana.local"
+    volumes:
+      - "${NODE_DATA_DIR}/observability/data/grafana:/var/lib/grafana"
+      - "${NODE_OBSERVABILITY_CONFIG_DIR:-./config}/grafana/provisioning:/etc/grafana/provisioning:ro"
+    networks:
+      observability:
+        aliases:
+          - grafana.observability.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
+
+  bitcoin-exporter:
+    image: "${NODE_OBSERVABILITY_BITCOIN_EXPORTER_IMAGE}"
+    restart: unless-stopped
+    depends_on:
+      - bitcoind
+    environment:
+      BITCOIN_RPC_HOST: "bitcoind.bitcoin.local"
+      BITCOIN_RPC_PORT: "8332"
+      BITCOIN_RPC_USER: "observability"
+      BITCOIN_RPC_PASSWORD: "${NODE_OBSERVABILITY_BITCOIND_PASSWORD}"
+      METRICS_PORT: "9332"
+      LOG_LEVEL: "INFO"
+    networks:
+      bitcoin:
+      observability:
+        aliases:
+          - bitcoin-exporter.observability.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
+
+  json-exporter:
+    image: "${NODE_OBSERVABILITY_JSON_EXPORTER_IMAGE}"
+    restart: unless-stopped
+    volumes:
+      - "${NODE_OBSERVABILITY_CONFIG_DIR:-./config}/json-exporter/config.yml:/config.yml:ro"
+    command:
+      - "--config.file=/config.yml"
+    networks:
+      bitcoin:
+      mempool:
+      observability:
+        aliases:
+          - json-exporter.observability.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
+
+  node-exporter:
+    image: "${NODE_OBSERVABILITY_NODE_EXPORTER_IMAGE}"
+    restart: unless-stopped
+    pid: "host"
+    read_only: true
+    volumes:
+      - "/proc:/host/proc:ro"
+      - "/sys:/host/sys:ro"
+      - "/:/rootfs:ro,rslave"
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--path.rootfs=/rootfs"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc|run/docker/netns|var/lib/docker/.+)($|/)"
+    networks:
+      observability:
+        aliases:
+          - node-exporter.observability.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
+
+  docker-exporter:
+    image: "${NODE_OBSERVABILITY_DOCKER_EXPORTER_IMAGE}"
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      socket-proxy:
+        condition: service_healthy
+    environment:
+      LISTEN_ADDR: "0.0.0.0:9713"
+      LOG_LEVEL: "info"
+    volumes:
+      - "socket_proxy_run:/var/run"
+    networks:
+      observability:
+        aliases:
+          - docker-exporter.observability.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
+
+volumes:
+  socket_proxy_run:

@@ -1,0 +1,63 @@
+data_dir: /var/lib/vector
+
+sources:
+  docker_logs:
+    type: docker_logs
+    docker_host: "/run/proxy/docker.sock"
+    include_labels:
+      - "com.docker.compose.project=${PROJECT}"
+
+transforms:
+  normalize_logs:
+    type: remap
+    inputs:
+      - docker_logs
+    source: |
+      service = get(.label, ["com.docker.compose.service"]) ?? null
+      if service != null && is_string(service) {
+        .compose_service = service
+      } else {
+        .compose_service = replace(string(.container_name) ?? "unknown", r'^/', "")
+      }
+
+      project = get(.label, ["com.docker.compose.project"]) ?? null
+      if project != null && is_string(project) {
+        .compose_project = project
+      } else {
+        .compose_project = "unknown"
+      }
+
+      raw_msg = string(.message) ?? ""
+      .message = strip_ansi_escape_codes(raw_msg)
+
+      if match(.message, r'(?i)(\[error\]|\b(FATAL|CRIT|ERR|ERROR):|\bERROR\b|\bEMERG\b|\bALERT\b)') {
+        .level = "error"
+      } else if match(.message, r'(?i)(\[warning\]|\bWARN(ING)?:|\bWARN\b)') {
+        .level = "warn"
+      } else if match(.message, r'(?i)(\[debug\]|\bDEBUG:|\bDEBUG\b|\bTRACE\b)') {
+        .level = "debug"
+      } else {
+        .level = "info"
+      }
+
+      del(.label)
+
+  drop_self_logs:
+    type: filter
+    inputs:
+      - normalize_logs
+    condition: '.compose_service != "vector" && .compose_service != "socket-proxy"'
+
+sinks:
+  victorialogs:
+    type: http
+    inputs:
+      - drop_self_logs
+    uri: "http://victorialogs.observability.local:9428/insert/jsonline?_stream_fields=compose_service&_msg_field=message&_time_field=timestamp"
+    compression: gzip
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    healthcheck:
+      enabled: false

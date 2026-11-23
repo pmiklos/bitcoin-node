@@ -17,6 +17,7 @@ services:
       ELECTRS_DB_DIR: "/data/db"
       ELECTRS_COOKIE_FILE: "/data/.bitcoin/.cookie"
       ELECTRS_SKIP_BLOCK_DOWNLOAD_WAIT: "true"
+      ELECTRS_MONITORING_ADDR: "0.0.0.0:4224"
     volumes:
       - "${NODE_DATA_DIR}/bitcoind/data/bitcoin:/data/.bitcoin:ro"
       - "${NODE_DATA_DIR}/electrs/data/db:/data/db"
@@ -25,3 +26,11 @@ services:
       electrum:
         aliases:
           - electrs.electrum.local
+      observability:
+        aliases:
+          - electrs.observability.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"

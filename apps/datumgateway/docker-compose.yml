@@ -17,3 +17,8 @@ services:
           - datumgateway.bitcoin.local
     ports:
       - "${APP_DATUMGATEWAY_EXPOSE_IP:-0.0.0.0}:${APP_DATUMGATEWAY_EXPOSE_STRATUM_PORT:-23334}:23334"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"

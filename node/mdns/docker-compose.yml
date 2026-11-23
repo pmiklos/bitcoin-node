@@ -9,3 +9,8 @@ services:
     environment:
       MDNS_HOSTS: "${NODE_MDNS_HOSTS}"
       MDNS_ADVERTISE_IP: "${NODE_MDNS_ADVERTISE_IP}"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"

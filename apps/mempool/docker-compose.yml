@@ -18,6 +18,11 @@ services:
       mempool:
         aliases:
          - frontend.mempool.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
 
   mempool-backend:
     depends_on:
@@ -52,6 +57,11 @@ services:
       mempool:
         aliases:
           - backend.mempool.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"
 
   mempool-db:
     environment:
@@ -69,3 +79,8 @@ services:
       mempool:
         aliases:
           - db.mempool.local
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${NODE_LOG_MAX_SIZE:-10m}"
+        max-file: "${NODE_LOG_MAX_FILE:-3}"

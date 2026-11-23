@@ -1,0 +1,102 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+
+scrape_configs:
+  - job_name: victoriametrics
+    static_configs:
+      - targets: ["localhost:8428"]
+
+  - job_name: victorialogs
+    static_configs:
+      - targets: ["victorialogs.observability.local:9428"]
+
+  - job_name: haproxy
+    static_configs:
+      - targets: ["haproxy.observability.local:8405"]
+
+  - job_name: electrs
+    static_configs:
+      - targets: ["electrs.observability.local:4224"]
+
+  - job_name: bitcoind
+    static_configs:
+      - targets: ["bitcoin-exporter.observability.local:9332"]
+
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["node-exporter.observability.local:9100"]
+
+  - job_name: docker-exporter
+    static_configs:
+      - targets: ["docker-exporter.observability.local:9713"]
+
+  - job_name: mempool_stats
+    metrics_path: /probe
+    params:
+      module: [mempool_stats]
+    static_configs:
+      - targets: ["http://backend.mempool.local:8999/api/v1/mempool"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: json-exporter.observability.local:7979
+
+  - job_name: mempool_fees
+    metrics_path: /probe
+    params:
+      module: [mempool_fees]
+    static_configs:
+      - targets: ["http://backend.mempool.local:8999/api/v1/fees/recommended"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: json-exporter.observability.local:7979
+
+  - job_name: datum_client_stats
+    metrics_path: /probe
+    params:
+      module: [datum_client_stats]
+    static_configs:
+      - targets: ["http://datumgateway.bitcoin.local:7152/v1/decentralized_client_stats"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: json-exporter.observability.local:7979
+
+  - job_name: datum_stratum_info
+    metrics_path: /probe
+    params:
+      module: [datum_stratum_info]
+    static_configs:
+      - targets: ["http://datumgateway.bitcoin.local:7152/v1/stratum_server_info"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: json-exporter.observability.local:7979
+
+  - job_name: datum_current_job
+    metrics_path: /probe
+    params:
+      module: [datum_current_job]
+    static_configs:
+      - targets: ["http://datumgateway.bitcoin.local:7152/v1/current_stratum_job"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: json-exporter.observability.local:7979

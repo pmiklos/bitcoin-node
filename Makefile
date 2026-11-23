@@ -11,7 +11,7 @@ init:
 	./init.sh
 
 up:
-	@docker compose -p $(PROJECT) \
+	@NODE_OBSERVABILITY_CONFIG_DIR="$(CURDIR)/node/observability/config" docker compose -p $(PROJECT) \
 		-f node/docker-compose.yml \
 		-f node/haproxy/docker-compose.yml \
 		$(if $(filter yes,$(NODE_MDNS_ENABLED)),-f node/mdns/docker-compose.yml) \
@@ -20,6 +20,7 @@ up:
 		$(if $(filter yes,$(APP_DATUMGATEWAY_ENABLED)),-f apps/datumgateway/docker-compose.yml) \
 		-f apps/mempool/docker-compose.yml \
 		-f apps/electrs/docker-compose.yml \
+		$(if $(filter yes,$(NODE_OBSERVABILITY_ENABLED)),-f node/observability/docker-compose.yml) \
 		 up -d
 
 down:

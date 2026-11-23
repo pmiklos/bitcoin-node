@@ -174,9 +174,12 @@ def _build_compose_file_list(configuration: NodeTestConfiguration) -> list[Path]
         [
             root / "apps/mempool/docker-compose.yml",
             root / "apps/electrs/docker-compose.yml",
-            root / "itests/framework/docker-compose.regtest.yml",
         ]
     )
+    if configuration.observability_enabled:
+        files.append(root / "node/observability/docker-compose.yml")
+
+    files.append(root / "itests/framework/docker-compose.regtest.yml")
     return files
 
 

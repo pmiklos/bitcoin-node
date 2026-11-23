@@ -71,7 +71,16 @@ class BitcoinRpcClient:
                 message=f"HTTP {response.status} {response.reason}",
             )
 
-        payload = json.loads(raw_body)
+        try:
+            payload = json.loads(raw_body)
+        except json.JSONDecodeError as error:
+            if response.status >= 400:
+                raise BitcoinRpcError(
+                    method=method,
+                    code=response.status,
+                    message=raw_body.strip() or f"HTTP {response.status} {response.reason}",
+                ) from error
+            raise
         error_object = payload.get("error")
         if error_object is not None:
             raise BitcoinRpcError(

@@ -1,0 +1,107 @@
+modules:
+  mempool_stats:
+    metrics:
+      - name: mempool_tx_count
+        type: value
+        path: '{ .count }'
+        help: 'Current number of unconfirmed transactions reported by Mempool API'
+      - name: mempool_vsize_bytes
+        type: value
+        path: '{ .vsize }'
+        help: 'Total virtual size in bytes of unconfirmed transactions reported by Mempool API'
+      - name: mempool_total_fee_sats
+        type: value
+        path: '{ .total_fee }'
+        help: 'Total fees in satoshis across the mempool reported by Mempool API'
+
+  mempool_fees:
+    metrics:
+      - name: mempool_recommended_fee_fastest
+        type: value
+        path: '{ .fastestFee }'
+        help: 'Recommended fastest confirmation fee rate in sat/vB'
+      - name: mempool_recommended_fee_half_hour
+        type: value
+        path: '{ .halfHourFee }'
+        help: 'Recommended 30-minute confirmation fee rate in sat/vB'
+      - name: mempool_recommended_fee_hour
+        type: value
+        path: '{ .hourFee }'
+        help: 'Recommended 60-minute confirmation fee rate in sat/vB'
+      - name: mempool_recommended_fee_economy
+        type: value
+        path: '{ .economyFee }'
+        help: 'Recommended economy confirmation fee rate in sat/vB'
+      - name: mempool_recommended_fee_minimum
+        type: value
+        path: '{ .minimumFee }'
+        help: 'Recommended minimum relay fee rate in sat/vB'
+
+  datum_client_stats:
+    metrics:
+      - name: datum_accepted_shares_total
+        type: value
+        path: '{ .acceptedShares }'
+        help: 'Cumulative shares accepted by the DATUM pool'
+      - name: datum_rejected_shares_total
+        type: value
+        path: '{ .rejectedShares }'
+        help: 'Cumulative shares rejected by the DATUM pool'
+      - name: datum_accepted_shares_diff_total
+        type: value
+        path: '{ .acceptedSharesDiff }'
+        help: 'Cumulative accepted share difficulty reported by DATUM pool'
+      - name: datum_rejected_shares_diff_total
+        type: value
+        path: '{ .rejectedSharesDiff }'
+        help: 'Cumulative rejected share difficulty reported by DATUM pool'
+      - name: datum_pool_min_diff
+        type: value
+        path: '{ .poolMinDiff }'
+        help: 'Minimum share difficulty configured by the DATUM pool'
+      - name: datum_uptime_seconds
+        type: value
+        path: '{ .uptime }'
+        help: 'DATUM Gateway process uptime in seconds'
+
+  datum_stratum_info:
+    metrics:
+      - name: datum_stratum_active_threads
+        type: value
+        path: '{ .activeThread }'
+        help: 'Number of active Stratum threads in DATUM Gateway'
+      - name: datum_stratum_connections
+        type: value
+        path: '{ .totalConnections }'
+        help: 'Current Stratum client connections'
+      - name: datum_stratum_work_subscriptions
+        type: value
+        path: '{ .totalWorkSubscriptions }'
+        help: 'Current Stratum work subscriptions'
+      - name: datum_estimated_hashrate_ths
+        type: value
+        path: '{ .estimatedHashrate }'
+        help: 'Aggregate share-based estimated hashrate in TH/s'
+
+  datum_current_job:
+    metrics:
+      - name: datum_job_block_height
+        type: value
+        path: '{ .block_height }'
+        help: 'Candidate block height of the current DATUM Stratum job'
+      - name: datum_job_block_value_sats
+        type: value
+        path: '{ .block_value }'
+        help: 'Available coinbase reward in satoshis for the current DATUM Stratum job'
+      - name: datum_job_tx_count
+        type: value
+        path: '{ .tx_count }'
+        help: 'Number of ordinary transactions in the current DATUM block template'
+      - name: datum_job_weight
+        type: value
+        path: '{ .weight }'
+        help: 'Weight units of ordinary transactions in the current DATUM block template'
+      - name: datum_job_size_bytes
+        type: value
+        path: '{ .size }'
+        help: 'Size in bytes of ordinary transactions in the current DATUM block template'

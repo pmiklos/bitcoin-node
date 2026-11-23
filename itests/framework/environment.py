@@ -20,6 +20,16 @@ TEST_MEMPOOL_RPCAUTH = (
     "a3501d5172b7cdefe3ceb799c10b0f5e34534d9d0210160b5cb7dfe715b7d755"
 )
 
+TEST_OBSERVABILITY_USERNAME = "observability"
+TEST_OBSERVABILITY_PASSWORD = "observability"
+TEST_OBSERVABILITY_RPCAUTH = (
+    "observability:6a897a84a3ef67aa692b56f21b24cf74$"
+    "985d01be0851185bf7034004c0b162a260e99c98cebb0c3980c37aec613f31a0"
+)
+
+TEST_GRAFANA_ADMIN_USER = "admin"
+TEST_GRAFANA_ADMIN_PASSWORD = "changeit"
+
 TEST_MYSQL_PASSWORD = "mempool"
 TEST_MYSQL_ROOT_PASSWORD = "admin"
 
@@ -27,6 +37,7 @@ TEST_EXTERNAL_SUBNET = "10.199.0.0/24"
 TEST_BITCOIN_SUBNET = "10.199.1.0/24"
 TEST_MEMPOOL_SUBNET = "10.199.2.0/24"
 TEST_ELECTRS_SUBNET = "10.199.3.0/24"
+TEST_OBSERVABILITY_SUBNET = "10.199.4.0/24"
 
 ALL_NODE_IMPLEMENTATIONS = ("bitcoincore", "bitcoinknots")
 NODE_ENABLED_VARIABLE_NAMES = {
@@ -66,6 +77,7 @@ class NodeTestConfiguration:
     expected_service_images: dict[str, str]
     compose_environment: dict[str, str]
     datum_gateway_enabled: bool
+    observability_enabled: bool
     mdns_enabled: bool
     mdns_image: str
     mdns_hosts: str
@@ -74,6 +86,10 @@ class NodeTestConfiguration:
     user_rpc_password: str = TEST_USER_PASSWORD
     mempool_rpc_username: str = TEST_MEMPOOL_USERNAME
     mempool_rpc_password: str = TEST_MEMPOOL_PASSWORD
+    observability_rpc_username: str = TEST_OBSERVABILITY_USERNAME
+    observability_rpc_password: str = TEST_OBSERVABILITY_PASSWORD
+    grafana_admin_user: str = TEST_GRAFANA_ADMIN_USER
+    grafana_admin_password: str = TEST_GRAFANA_ADMIN_PASSWORD
 
 
 def allocate_ephemeral_ports() -> AllocatedPorts:
@@ -148,6 +164,7 @@ def build_test_configuration(
     bitcoincore_enabled = "yes" if node_implementation == "bitcoincore" else "no"
     bitcoinknots_enabled = "yes" if node_implementation == "bitcoinknots" else "no"
     datum_gateway_enabled = variables.get("APP_DATUMGATEWAY_ENABLED", "yes") == "yes"
+    observability_enabled = variables.get("NODE_OBSERVABILITY_ENABLED", "yes") == "yes"
     mdns_enabled = variables.get("NODE_MDNS_ENABLED", "yes") == "yes"
 
     bitcoin_version = (
@@ -180,6 +197,20 @@ def build_test_configuration(
     }
     if datum_gateway_enabled:
         expected_service_images["datumgateway"] = variables["APP_DATUMGATEWAY_IMAGE"]
+    if observability_enabled:
+        expected_service_images.update(
+            {
+                "socket-proxy": variables["NODE_OBSERVABILITY_SOCKET_PROXY_IMAGE"],
+                "victoriametrics": variables["NODE_OBSERVABILITY_VICTORIAMETRICS_IMAGE"],
+                "victorialogs": variables["NODE_OBSERVABILITY_VICTORIALOGS_IMAGE"],
+                "vector": variables["NODE_OBSERVABILITY_VECTOR_IMAGE"],
+                "grafana": variables["NODE_OBSERVABILITY_GRAFANA_IMAGE"],
+                "bitcoin-exporter": variables["NODE_OBSERVABILITY_BITCOIN_EXPORTER_IMAGE"],
+                "json-exporter": variables["NODE_OBSERVABILITY_JSON_EXPORTER_IMAGE"],
+                "node-exporter": variables["NODE_OBSERVABILITY_NODE_EXPORTER_IMAGE"],
+                "docker-exporter": variables["NODE_OBSERVABILITY_DOCKER_EXPORTER_IMAGE"],
+            }
+        )
 
     compose_environment = dict(os.environ)
     compose_environment.update(variables)
@@ -191,6 +222,12 @@ def build_test_configuration(
             "NODE_BITCOIN_NETWORK": TEST_BITCOIN_SUBNET,
             "NODE_MEMPOOL_NETWORK": TEST_MEMPOOL_SUBNET,
             "NODE_ELECTRS_NETWORK": TEST_ELECTRS_SUBNET,
+            "NODE_OBSERVABILITY_NETWORK": TEST_OBSERVABILITY_SUBNET,
+            "NODE_OBSERVABILITY_ENABLED": "yes" if observability_enabled else "no",
+            "NODE_OBSERVABILITY_CONFIG_DIR": str(repository_root / "node/observability/config"),
+            "NODE_OBSERVABILITY_BITCOIND_PASSWORD": TEST_OBSERVABILITY_PASSWORD,
+            "NODE_OBSERVABILITY_GRAFANA_ADMIN_USER": TEST_GRAFANA_ADMIN_USER,
+            "NODE_OBSERVABILITY_GRAFANA_ADMIN_PASSWORD": TEST_GRAFANA_ADMIN_PASSWORD,
             "NODE_HAPROXY_EXPOSE_IP": "127.0.0.1",
             "NODE_HAPROXY_EXPOSE_HTTP_PORT": str(allocated_ports.haproxy_http),
             "NODE_HAPROXY_EXPOSE_BITCOIND_RPC_PORT": str(allocated_ports.haproxy_bitcoin_rpc),
@@ -203,6 +240,7 @@ def build_test_configuration(
             "APP_DATUMGATEWAY_EXPOSE_STRATUM_PORT": str(allocated_ports.datum_stratum),
             "APP_BITCOIND_USER_RPCAUTH": TEST_USER_RPCAUTH,
             "APP_BITCOIND_MEMPOOL_RPCAUTH": TEST_MEMPOOL_RPCAUTH,
+            "APP_BITCOIND_OBSERVABILITY_RPCAUTH": TEST_OBSERVABILITY_RPCAUTH,
             "APP_MEMPOOL_BITCOIND_PASSWORD": TEST_MEMPOOL_PASSWORD,
             "APP_MEMPOOL_MYSQL_PASSWORD": TEST_MYSQL_PASSWORD,
             "APP_MEMPOOL_MYSQL_ROOT_PASSWORD": TEST_MYSQL_ROOT_PASSWORD,
@@ -219,6 +257,7 @@ def build_test_configuration(
         expected_service_images=expected_service_images,
         compose_environment=compose_environment,
         datum_gateway_enabled=datum_gateway_enabled,
+        observability_enabled=observability_enabled,
         mdns_enabled=mdns_enabled,
         mdns_image=variables["NODE_MDNS_IMAGE"],
         mdns_hosts=variables["NODE_MDNS_HOSTS"],

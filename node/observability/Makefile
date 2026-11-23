@@ -1,0 +1,29 @@
+UPSTREAM_IMAGES := \
+	$(NODE_OBSERVABILITY_VICTORIAMETRICS_IMAGE) \
+	$(NODE_OBSERVABILITY_VICTORIALOGS_IMAGE) \
+	$(NODE_OBSERVABILITY_VECTOR_IMAGE) \
+	$(NODE_OBSERVABILITY_SOCKET_PROXY_IMAGE) \
+	$(NODE_OBSERVABILITY_NODE_EXPORTER_IMAGE) \
+	$(NODE_OBSERVABILITY_DOCKER_EXPORTER_IMAGE) \
+	$(NODE_OBSERVABILITY_JSON_EXPORTER_IMAGE) \
+	$(NODE_OBSERVABILITY_BITCOIN_EXPORTER_IMAGE)
+
+.PHONY: build clean
+
+build:
+ifeq ($(NODE_OBSERVABILITY_ENABLED),yes)
+	docker build -t $(NODE_OBSERVABILITY_GRAFANA_IMAGE) --build-arg VERSION=$(NODE_OBSERVABILITY_GRAFANA_VERSION) grafana
+	@for img in $(UPSTREAM_IMAGES); do \
+		if ! docker image inspect "$$img" >/dev/null 2>&1; then \
+			echo "Pulling $$img..."; \
+			docker pull "$$img"; \
+		fi; \
+	done
+endif
+
+clean:
+ifeq ($(NODE_OBSERVABILITY_ENABLED),yes)
+	@if docker image inspect $(NODE_OBSERVABILITY_GRAFANA_IMAGE) >/dev/null 2>&1; then \
+		docker rmi $(NODE_OBSERVABILITY_GRAFANA_IMAGE); \
+	fi
+endif

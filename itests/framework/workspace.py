@@ -16,6 +16,10 @@ DATA_SUBDIRECTORIES = (
     Path("electrs/data/db"),
     Path("mempool/data/backend"),
     Path("mempool/data/mysql"),
+    Path("observability/data/grafana"),
+    Path("observability/data/vector"),
+    Path("observability/data/victorialogs"),
+    Path("observability/data/victoriametrics"),
 )
 
 
