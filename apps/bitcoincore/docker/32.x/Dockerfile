@@ -1,6 +1,6 @@
 # This Dockerfile builds Bitcoin Core 32.x from source and packages it into a minimal Alpine image
 
-ARG VERSION=32.1
+ARG VERSION=32.2
 ARG VER_ALPINE=3.20
 
 FROM alpine:${VER_ALPINE} AS builder
